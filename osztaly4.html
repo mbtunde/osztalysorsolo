@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diáksorsoló és csoportképző – Halloween színek 🎃</title>
+  <!-- Halloween címsor betűtípus -->
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #120b16;        /* sötét lilás háttér */
+      --card: #1b1020;      /* sötét bordó-lila kártyák */
+      --muted: #e9c9a3;     /* meleg bézs segédszín */
+      --fg: #fff7ec;        /* világos szöveg */
+      --acc: #ff7b00;       /* halloween narancs */
+      --acc2: #7c3aed;      /* halloween lila */
+      --warn: #ff9800;      /* narancs figyelmeztetés */
+      --danger: #ef4444;    /* piros */
+      --border: #3a1f0a;    /* sötét barna szegély */
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell,
+      Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 20% 0%, #1b0a10 0%, var(--bg) 60%);
+      color: var(--fg);
+    }
+    h1 {
+      margin: 0 0 12px; font-size: clamp(1.6rem, 2.6vw, 2.6rem); color: var(--acc);
+      font-family: 'Creepster', fantasy, system-ui; letter-spacing: .5px;
+      text-shadow: 0 2px 0 #622500, 0 0 14px rgba(255,123,0,.35);
+    }
+    p.lead { margin: 0 0 20px; color: var(--muted); }
+    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 960px) { .grid { grid-template-columns: 1.2fr 1fr; } }
+
+    .card { background: linear-gradient(180deg, rgba(255,123,0,0.06), rgba(255,255,255,0.0));
+            border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+            box-shadow: 0 0 0 1px rgba(124,58,237,.08) inset, 0 8px 18px rgba(0,0,0,.25); }
+    .card h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--acc);
+            font-family: 'Creepster', fantasy, system-ui; letter-spacing: .4px; text-shadow: 0 1px 0 #4a1e00; }
+
+    textarea {
+      width: 100%; min-height: 220px; resize: vertical; border-radius: 12px; padding: 12px;
+      background: #160a0f; color: var(--fg); border: 1px solid var(--border);
+      font-size: 0.95rem; line-height: 1.35;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .controls .spacer { flex: 1 1 auto; }
+
+    label { color: var(--muted); font-size: 0.9rem; }
+    input[type="number"], input[type="text"] {
+      background: #160a0f; color: var(--fg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; width: 110px;
+    }
+
+    button { cursor: pointer; border: 1px solid var(--border); color: var(--fg);
+      background: linear-gradient(180deg, rgba(255,123,0,.18), rgba(255,123,0,.08)); padding: 10px 14px; border-radius: 12px; font-weight: 700;
+      transition: transform .06s ease, box-shadow .2s ease, background .2s ease; }
+    button:hover { background: linear-gradient(180deg, rgba(255,123,0,.28), rgba(255,123,0,.12)); box-shadow: 0 0 0 2px rgba(124,58,237,.25) inset, 0 0 10px rgba(255,140,0,.35); }
+    button:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(180deg, rgba(255,123,0,.35), rgba(255,123,0,.12)); border-color: #5a2a00; }
+    .btn-success { background: linear-gradient(180deg, rgba(124,58,237,.28), rgba(124,58,237,.10)); border-color: #3a167a; }
+    .btn-warn { background: linear-gradient(180deg, rgba(255,152,0,.28), rgba(255,152,0,.10)); border-color: #5a3b04; }
+    .btn-danger { background: linear-gradient(180deg, rgba(239,68,68,.2), rgba(239,68,68,.08)); border-color: #5f1515; }
+
+    .output { display: grid; gap: 14px; }
+    .list, .groups { background: #160a0f; border: 1px dashed #4a2a12; border-radius: 12px; padding: 12px; }
+
+    ol { margin: 0; padding-left: 1.2rem; }
+    .name { padding: 6px 10px; border-radius: 8px; background: #2a0f00; border: 1px solid #7c3aed; display: inline-block; color: #ffd8b5; }
+
+    .groups { display: grid; gap: 12px; }
+    .group { border: 1px solid #3a1f0a; border-radius: 12px; padding: 10px; }
+    .group h3 { margin: 0 0 8px; font-size: 0.98rem; color: var(--acc); font-family: 'Creepster', fantasy, system-ui; }
+    .group .members { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .raffle { background: #160a0f; border: 1px dashed #4a2a12; border-radius: 12px; padding: 12px; }
+    .raffle .pick { font-size: clamp(1.4rem, 4.5vw, 2.4rem); font-weight: 800; letter-spacing: .3px; }
+    .muted { color: var(--muted); }
+    .note { font-size: .9rem; color: var(--muted); }
+    .badge { display:inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; background: #241245; border: 1px solid #3a167a; color: #e8d7ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Diáksorsoló és csoportképző</h1>
+      <p class="lead">Adj meg neveket soronként. A lenti eszközökkel <strong>random sorrendet</strong> készíthetsz, <strong>csoportokat</strong> képezhetsz és <strong>kisorsolhatsz</strong> egy diákot.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Nevek</h2>
+        <textarea id="names" placeholder="Minta:\nAnna\nBence\nCsilla\nDénes\n…"></textarea>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn-primary" id="btnLoad">Mintanevek betöltése</button>
+          <span class="spacer"></span>
+          <button title="Nevek mentése a böngészőbe" id="btnSave">Mentés</button>
+          <button title="Nevek betöltése a böngészőből" id="btnRestore">Visszatöltés</button>
+          <button class="btn-danger" id="btnClear">Törlés</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Műveletek</h2>
+        <div class="controls" style="margin-bottom:10px">
+          <button class="btn-success" id="btnShuffle">Sorrend randomizálása</button>
+        </div>
+        <div class="controls" style="margin-bottom:10px">
+          <label for="groupSize">Csoportlétszám:</label>
+          <input type="number" id="groupSize" min="1" value="3" />
+          <button class="btn-success" id="btnGroups">Csoportok képzése</button>
+        </div>
+        <div class="controls">
+          <label style="display:flex; align-items:center; gap:8px">
+            <input type="checkbox" id="noRepeat" checked /> Ismétlés nélkül
+          </label>
+          <button class="btn-warn" id="btnPick">Egy diák sorsolása</button>
+          <button id="btnResetRaffle">Sorsolás visszaállítása</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Eredmény – Random sorrend</h2>
+        <div class="output list" id="listOut">
+          <p class="muted">Itt jelenik meg a véletlenszerű sorrend.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Eredmény – Csoportok</h2>
+        <div class="output groups" id="groupsOut">
+          <p class="muted">Itt jelennek meg a csoportok.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Sorsolás</h2>
+      <div class="raffle" id="raffleOut">
+        <div class="muted">A kisorsolt diák neve:</div>
+        <div class="pick" id="pickedName">–</div>
+        <div class="note" id="raffleInfo"></div>
+      </div>
+    </section>
+
+    <footer class="note" style="margin-top:6px">
+      Tipp: A <span class="badge">Mentés</span> gomb a böngésződben tárolja a neveket, így legközelebb is visszatöltheted.
+    </footer>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    function parseNames(text) {
+      return text.split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    // Fisher–Yates keverés
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderList(container, items) {
+      if (!items.length) {
+        container.innerHTML = '<p class="muted">Nincs megjeleníthető név.</p>';
+        return;
+      }
+      const ol = document.createElement('ol');
+      items.forEach(n => {
+        const li = document.createElement('li');
+        li.textContent = n;
+        ol.appendChild(li);
+      });
+      container.innerHTML = '';
+      container.appendChild(ol);
+    }
+
+    function makeGroups(names, groupSize) {
+      if (groupSize < 1) throw new Error('A csoportlétszám legyen legalább 1.');
+      const shuffled = shuffle(names);
+      const groups = [];
+      for (let i = 0; i < shuffled.length; i += groupSize) {
+        groups.push(shuffled.slice(i, i + groupSize));
+      }
+      return groups;
+    }
+
+    function renderGroups(container, groups) {
+      if (!groups.length) {
+        container.innerHTML = '<p class="muted">Nincs megjeleníthető csoport.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      groups.forEach((g, idx) => {
+        const card = document.createElement('div');
+        card.className = 'group';
+        const title = document.createElement('h3');
+        title.textContent = `Csoport ${idx + 1}`;
+        const members = document.createElement('div');
+        members.className = 'members';
+        g.forEach(n => {
+          const chip = document.createElement('span');
+          chip.className = 'name';
+          chip.textContent = n;
+          members.appendChild(chip);
+        });
+        card.appendChild(title);
+        card.appendChild(members);
+        container.appendChild(card);
+      });
+    }
+
+    // --- Állapot (raffle ismétlés nélkül) ---
+    let rafflePool = [];
+
+    function resetRafflePool(fromNames) {
+      rafflePool = fromNames.slice();
+      saveRafflePool();
+      updateRaffleInfo();
+    }
+
+    function pickFromPool() {
+      if (rafflePool.length === 0) return null;
+      const i = Math.floor(Math.random() * rafflePool.length);
+      const [name] = rafflePool.splice(i, 1);
+      saveRafflePool();
+      updateRaffleInfo();
+      return name;
+    }
+
+    function updateRaffleInfo() {
+      const el = byId('raffleInfo');
+      if (rafflePool.length === 0) {
+        el.innerHTML = '<span class="muted">A sorsolási kalap üres. Nyomd meg a “Sorsolás visszaállítása” gombot.</span>';
+      } else {
+        el.textContent = `Még ${rafflePool.length} név van a kalapban.`;
+      }
+    }
+
+    // --- LocalStorage ---
+    const LS_NAMES = 'student_tool_names_v1';
+    const LS_POOL  = 'student_tool_raffle_pool_v1';
+
+    function saveNames(names) {
+      localStorage.setItem(LS_NAMES, JSON.stringify(names));
+    }
+    function loadNames() {
+      try { return JSON.parse(localStorage.getItem(LS_NAMES) || '[]'); } catch { return []; }
+    }
+
+    function saveRafflePool() {
+      localStorage.setItem(LS_POOL, JSON.stringify(rafflePool));
+    }
+    function loadRafflePool() {
+      try { return JSON.parse(localStorage.getItem(LS_POOL) || '[]'); } catch { return []; }
+    }
+
+    // --- Eseménykezelők ---
+    const namesEl = byId('names');
+    const listOut = byId('listOut');
+    const groupsOut = byId('groupsOut');
+    const pickedNameEl = byId('pickedName');
+
+    byId('btnLoad').addEventListener('click', () => {
+      const sample = ['Anna','Bence','Csilla','Dénes','Eszter','Ferenc','Gábor','Hanna','István','Júlia','Kata','László'];
+      namesEl.value = sample.join('\n');
+    });
+
+    byId('btnClear').addEventListener('click', () => {
+      namesEl.value = '';
+      listOut.innerHTML = '<p class="muted">Itt jelenik meg a véletlenszerű sorrend.</p>';
+      groupsOut.innerHTML = '<p class="muted">Itt jelennek meg a csoportok.</p>';
+      pickedNameEl.textContent = '–';
+      rafflePool = [];
+      saveRafflePool();
+      updateRaffleInfo();
+    });
+
+    byId('btnSave').addEventListener('click', () => {
+      const names = parseNames(namesEl.value);
+      saveNames(names);
+      alert('Nevek elmentve.');
+    });
+
+    byId('btnRestore').addEventListener('click', () => {
+      const names = loadNames();
+      namesEl.value = names.join('\n');
+      alert('Nevek betöltve a böngészőből.');
+    });
+
+    byId('btnShuffle').addEventListener('click', () => {
+      const names = parseNames(namesEl.value);
+      if (!names.length) return alert('Adj meg legalább egy nevet.');
+      const s = shuffle(names);
+      renderList(listOut, s);
+    });
+
+    byId('btnGroups').addEventListener('click', () => {
+      const names = parseNames(namesEl.value);
+      if (!names.length) return alert('Adj meg legalább egy nevet.');
+      const size = parseInt(byId('groupSize').value, 10);
+      if (!(size >= 1)) return alert('A csoportlétszám legyen legalább 1.');
+      const groups = makeGroups(names, size);
+      renderGroups(groupsOut, groups);
+    });
+
+    byId('btnPick').addEventListener('click', () => {
+      const names = parseNames(namesEl.value);
+      if (!names.length) return alert('Adj meg legalább egy nevet.');
+      const noRepeat = byId('noRepeat').checked;
+
+      let name = null;
+      if (noRepeat) {
+        // ha a kalap üres vagy más neveket adtak meg, újratöltjük
+        const currentPoolNamesSet = new Set(rafflePool);
+        const currentInputSet = new Set(names);
+        const equalSets = rafflePool.length === names.length && [...currentPoolNamesSet].every(n => currentInputSet.has(n));
+        if (!rafflePool.length || !equalSets) {
+          resetRafflePool(names);
+        }
+        name = pickFromPool();
+        if (name === null) {
+          pickedNameEl.textContent = '–';
+          return;
+        }
+      } else {
+        name = names[Math.floor(Math.random() * names.length)];
+      }
+
+      pickedNameEl.textContent = name;
+    });
+
+    byId('btnResetRaffle').addEventListener('click', () => {
+      const names = parseNames(namesEl.value);
+      if (!names.length) return alert('Adj meg legalább egy nevet.');
+      resetRafflePool(names);
+      pickedNameEl.textContent = '–';
+    });
+
+    // --- Inicializálás: visszatöltés localStorage-ból ---
+    (function init() {
+      const savedNames = loadNames();
+      if (savedNames.length) namesEl.value = savedNames.join('\n');
+      const pool = loadRafflePool();
+      if (pool.length) rafflePool = pool;
+      updateRaffleInfo();
+    })();
+  </script>
+</body>
+</html>
